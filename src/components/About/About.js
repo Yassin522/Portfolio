@@ -1,87 +1,95 @@
 import React from "react";
-import Section from "../Section";
+import graduation from "../../Assets/images/graduation.jpg";
 import RevealWrapper from "../RevealWrapper";
-import laptopImg from "../../Assets/-2147483648_-220529.jpg";
+import { SparkleIcon, NetworkIcon, ServerIcon, DatabaseIcon } from "../Icons";
 
-// Skills grouped by what they're used for, rather than a flat wall of logos.
-const SKILL_GROUPS = [
+const SKILLS = [
   {
-    title: "Generative AI",
-    items: ["LLMs", "RAG pipelines", "LangChain", "Qdrant", "MCP", "Agents"],
+    icon: SparkleIcon,
+    title: "Generative AI & LLMs",
+    items: ["RAG", "Llama-3", "LangChain", "LlamaIndex", "AutoGen", "Agent orchestration", "MCP tools", "Prompt engineering"],
   },
   {
-    title: "ML & Data Science",
+    icon: NetworkIcon,
+    title: "ML Frameworks",
     items: ["PyTorch", "TensorFlow", "scikit-learn", "OpenCV", "Pandas", "NumPy"],
   },
   {
-    title: "Backend & Delivery",
-    items: ["Python", "FastAPI", "Django", "Docker", "PostgreSQL", "Railway"],
+    icon: ServerIcon,
+    title: "Backend & Deployment",
+    items: ["Python", "FastAPI", "Django", "REST APIs", "Multi-tenant", "Docker", "CI/CD", "Railway", "Coolify"],
   },
   {
-    title: "Data at Scale",
-    items: ["DuckDB", "PySpark", "SQL", "Superset", "Selenium"],
+    icon: DatabaseIcon,
+    title: "Data & Storage",
+    items: ["SQL", "Qdrant", "LanceDB", "DuckDB", "PySpark", "ETL pipelines", "Web scraping"],
   },
 ];
 
 function About() {
   return (
-    <Section
-      id="about"
-      kicker="About"
-      title="Know who I am"
-      intro="AI Engineer from Damascus, Syria, building production LLM systems and teaching the next group of engineers."
-    >
-      <div className="about-layout">
-        <div className="about-copy">
-          <RevealWrapper>
-            <h3>
-              I take LLM systems from <b>architecture to production</b>.
-            </h3>
-            <p>
-              At <b>BeSmart.ai</b> I lead a small engineering team shipping
-              generative AI SaaS products: RAG pipelines, no-code agent
-              platforms, and multi-tenant architecture. I own the full path from
-              model selection and retrieval design through the API layer,
-              containerization, and release.
+    <section id="about" className="section section--alt">
+      <div className="container stack-xl">
+        <div className="split split--center">
+          <RevealWrapper className="stack-24">
+            <span className="kicker">01 / About</span>
+            <h2 className="h2">From architecture to production, end to end.</h2>
+            <p className="body-lg">
+              At <strong>BeSmart.ai</strong> I lead a small engineering team shipping generative
+              AI SaaS products: RAG pipelines, no-code agent platforms and multi-tenant
+              architecture. I own the full path from model selection and retrieval design
+              through the API layer, containerization and release.
             </p>
-            <p>
-              Alongside that I work as a <b>Data Scientist</b>, with experience
-              on multi-million-record telecom data: churn analysis, large-scale
-              graph pipelines, and dashboards that give client teams real
-              visibility.
+            <p className="body-lg">
+              My background spans applied research and large-scale data engineering, including{" "}
+              <strong>multi-million-record telecom data</strong>, and I teach AI, Machine
+              Learning and Information Retrieval at Al Sham Private University in Damascus.
             </p>
-            <p>
-              I also teach AI, Machine Learning, and Information Retrieval as a
-              Teaching Assistant at Al Sham Private University.
-            </p>
-            <p className="about-quote">
-              "Strive to build things that make a difference."
-            </p>
+            <p className="about__quote">"Strive to build things that make a difference."</p>
+          </RevealWrapper>
+          <RevealWrapper delay={0.1}>
+            <figure className="photo-figure">
+              <img
+                src={graduation}
+                alt="Yassin at his graduation from Damascus University"
+                loading="lazy"
+                className="about__photo"
+              />
+              <figcaption className="photo-caption">B.Eng. in AI, Damascus University</figcaption>
+            </figure>
           </RevealWrapper>
         </div>
 
-        <RevealWrapper delay={0.1} className="about-media">
-          <div className="about-photo-frame">
-            <img src={laptopImg} alt="Yassin Abdulmahdi" />
+        <div className="stack-24">
+          <div className="subhead">
+            <h3 className="h3">What I work with</h3>
+            <span className="muted-14">Grouped by what it is used for</span>
           </div>
-        </RevealWrapper>
+          <div className="grid grid--260">
+            {SKILLS.map(({ icon: IconCmp, title, items }, i) => (
+              <RevealWrapper key={title} delay={i * 0.06} className="fill">
+                <div className="card lift skill-card">
+                  <div className="skill-card__top">
+                    <span className="icon-tile">
+                      <IconCmp size={22} />
+                    </span>
+                    <span className="skill-card__num">{String(i + 1).padStart(2, "0")}</span>
+                  </div>
+                  <h4 className="h4">{title}</h4>
+                  <ul className="chips" aria-label={`${title} skills`}>
+                    {items.map((item) => (
+                      <li key={item} className="chip">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </RevealWrapper>
+            ))}
+          </div>
+        </div>
       </div>
-
-      <div className="about-applied-skills">
-        {SKILL_GROUPS.map((group, i) => (
-          <RevealWrapper key={group.title} delay={i * 0.07}>
-            <div className="about-skill-group">
-              <h4>{group.title}</h4>
-              <div className="skill-chips">
-                {group.items.map((item) => (
-                  <span key={item}>{item}</span>
-                ))}
-              </div>
-            </div>
-          </RevealWrapper>
-        ))}
-      </div>
-    </Section>
+    </section>
   );
 }
 

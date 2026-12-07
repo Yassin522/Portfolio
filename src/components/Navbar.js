@@ -1,46 +1,34 @@
 import React, { useState, useEffect } from "react";
-import Navbar from "react-bootstrap/Navbar";
-import Nav from "react-bootstrap/Nav";
-import Container from "react-bootstrap/Container";
-import Button from "react-bootstrap/Button";
-import { ImBlog } from "react-icons/im";
-import {
-  AiOutlineHome,
-  AiOutlineFundProjectionScreen,
-  AiOutlineUser,
-  AiOutlineExperiment,
-  AiOutlineMail,
-} from "react-icons/ai";
-
-import { CgFileDocument } from "react-icons/cg";
-import { FaGraduationCap } from "react-icons/fa";
-import ThemeToggle from "./ThemeToggle";
+import { LogoMark } from "./Section";
+import { FileIcon, MenuIcon, CloseIcon } from "./Icons";
+import { CV_URL, CV_FILENAME, SOCIAL } from "../data/links";
+import { scrollBehavior } from "../utils/scroll";
 
 const SECTIONS = [
-  { id: "home", label: "Home", icon: <AiOutlineHome /> },
-  { id: "about", label: "About", icon: <AiOutlineUser /> },
-  { id: "experience", label: "Experience", icon: <AiOutlineExperiment /> },
-  { id: "projects", label: "Projects", icon: <AiOutlineFundProjectionScreen /> },
-  { id: "credentials", label: "Credentials", icon: <FaGraduationCap /> },
-  { id: "resume", label: "Resume", icon: <CgFileDocument /> },
-  { id: "contact", label: "Contact", icon: <AiOutlineMail /> },
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "work", label: "Work" },
+  { id: "teaching", label: "Teaching" },
+  { id: "media", label: "Media" },
+  { id: "credentials", label: "Credentials" },
 ];
 
+const SPY_IDS = ["home", ...SECTIONS.map((s) => s.id), "contact"];
+
 function NavBar() {
-  const [expand, updateExpanded] = useState(false);
-  const [navColour, updateNavbar] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
 
   useEffect(() => {
-    const onScroll = () => updateNavbar(window.scrollY >= 20);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Scroll-spy. rootMargin pulls the detection line down below the fixed
-  // navbar and up from the bottom, so the "current" section is the one
-  // actually filling the viewport rather than one barely peeking in.
+  // Scroll-spy. rootMargin pulls the detection line below the sticky nav and
+  // up from the bottom, so the "current" section is the one filling the view.
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -51,86 +39,84 @@ function NavBar() {
       },
       { rootMargin: "-80px 0px -55% 0px", threshold: [0.1, 0.5] }
     );
-
-    SECTIONS.forEach(({ id }) => {
+    SPY_IDS.forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
-
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    const onResize = () => window.innerWidth > 900 && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [open]);
+
   const goTo = (id) => (event) => {
     event.preventDefault();
-    updateExpanded(false);
+    setOpen(false);
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     window.history.replaceState(null, "", id === "home" ? "/" : `#${id}`);
   };
 
   return (
-    <Navbar
-      expanded={expand}
-      fixed="top"
-      expand="lg"
-      className={navColour ? "sticky" : "navbar"}
-    >
-      <Container>
-        <Navbar.Brand href="/" className="brand-name brand-mark" onClick={goTo("home")}>
-          <b className="text-gradient">YA</b>
-          <span className="brand-full">Yassin Abdulmahdi</span>
-        </Navbar.Brand>
-        <Navbar.Toggle
-          aria-controls="responsive-navbar-nav"
-          onClick={() => {
-            updateExpanded(expand ? false : "expanded");
-          }}
+    <header className={`site-header${scrolled || open ? " is-scrolled" : ""}`}>
+      <nav aria-label="Primary" className="nav container">
+        <a href="#home" className="nav__brand" onClick={goTo("home")}>
+          <LogoMark />
+          <span className="nav__brand-text">
+            <span className="nav__name">Yassin Abdulmahdi</span>
+            <span className="nav__role">AI Engineer</span>
+          </span>
+        </a>
+
+        <button
+          type="button"
+          className="nav__toggle"
+          aria-expanded={open}
+          aria-controls="nav-menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen((v) => !v)}
         >
-          <span></span>
-          <span></span>
-          <span></span>
-        </Navbar.Toggle>
-        <Navbar.Collapse id="responsive-navbar-nav">
-          <Nav className="ms-auto">
-            {SECTIONS.map(({ id, label, icon }) => (
-              <Nav.Item key={id}>
-                <Nav.Link
-                  href={`#${id}`}
-                  onClick={goTo(id)}
-                  className={active === id ? "nav-active" : ""}
-                >
-                  <span style={{ marginBottom: "2px" }}>{icon}</span> {label}
-                </Nav.Link>
-              </Nav.Item>
+          {open ? <CloseIcon size={22} /> : <MenuIcon size={22} />}
+        </button>
+
+        <div id="nav-menu" className={`nav__menu${open ? " is-open" : ""}`}>
+          <div className="nav__links">
+            {SECTIONS.map(({ id, label }) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                onClick={goTo(id)}
+                className={`nav-link${active === id ? " is-active" : ""}`}
+                aria-current={active === id ? "location" : undefined}
+              >
+                {label}
+              </a>
             ))}
-
-            <Nav.Item>
-              <Nav.Link
-                href="https://medium.com/@Yassin52"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <ImBlog style={{ marginBottom: "2px" }} /> Blogs
-              </Nav.Link>
-            </Nav.Item>
-
-            <Nav.Item className="d-flex align-items-center">
-              <ThemeToggle />
-            </Nav.Item>
-
-            <Nav.Item className="cta-btn">
-              <Button
-                href="#contact"
-                className="cta-btn-inner"
-                onClick={goTo("contact")}
-              >
-                Hire Me
-              </Button>
-            </Nav.Item>
-          </Nav>
-        </Navbar.Collapse>
-      </Container>
-    </Navbar>
+            <a className="nav-link" href={SOCIAL.medium} target="_blank" rel="noreferrer">
+              Writing
+            </a>
+          </div>
+          <div className="nav__actions">
+            <a className="btn btn-ghost btn--sm" href={CV_URL} download={CV_FILENAME}>
+              <FileIcon />
+              Résumé
+            </a>
+            <a className="btn btn-accent btn--sm" href="#contact" onClick={goTo("contact")}>
+              Hire me
+            </a>
+          </div>
+        </div>
+      </nav>
+    </header>
   );
 }
 

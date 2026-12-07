@@ -1,13 +1,9 @@
 import React, { useState } from "react";
-import { Row, Col } from "react-bootstrap";
 import axios from "axios";
 import RevealWrapper from "../RevealWrapper";
-import Section from "../Section";
-import { AiFillGithub } from "react-icons/ai";
-import { FaKaggle, FaLinkedinIn, FaMedium } from "react-icons/fa";
-import { HiOutlineMail } from "react-icons/hi";
+import { MailIcon, DownloadIcon, ArrowRightIcon } from "../Icons";
+import { EMAIL, CV_URL, CV_FILENAME, SOCIAL } from "../../data/links";
 
-const EMAIL = "yasinalmhdi8@gmail.com";
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 const ACCESS_KEY = (process.env.REACT_APP_WEB3FORMS_KEY || "").trim();
 const GENERIC_ERROR = "Something went wrong sending that.";
@@ -95,174 +91,118 @@ function Contact() {
 
   const sending = status === "sending";
 
+  const fieldProps = (name) => ({
+    id: `contact-${name}`,
+    name,
+    value: form[name],
+    onChange: handleChange,
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `contact-${name}-error` : undefined,
+    className: `input${errors[name] ? " has-error" : ""}`,
+  });
+
+  const error = (name) =>
+    errors[name] && (
+      <span id={`contact-${name}-error`} className="field__error">
+        {errors[name]}
+      </span>
+    );
+
   return (
-    <Section
-      id="contact"
-      kicker="Contact"
-      title="Get in touch"
-      intro="Whether it's a role, an AI product you want built, or a research idea worth exploring, send it over and I'll get back to you."
-    >
-      <div className="contact-layout">
-        <RevealWrapper delay={0.15}>
+    <section id="contact" className="section section--contact">
+      <div className="glow contact__glow" aria-hidden="true" />
+      <div className="container split split--start contact">
+        <RevealWrapper className="stack-28">
+          <span className="kicker">07 / Contact</span>
+          <h2 className="h2 h2--xl">Have an AI product to ship? Let's talk.</h2>
+          <p className="body-lg contact__lead">
+            A role, a product you want built, or a research idea worth exploring. Send it over
+            and I'll get back to you.
+          </p>
+          <a href={`mailto:${EMAIL}`} className="contact__email">
+            <MailIcon size={22} />
+            {EMAIL}
+          </a>
+          <div className="btn-row pt-8">
+            <a className="btn btn-ghost btn--md" href={CV_URL} download={CV_FILENAME}>
+              <DownloadIcon />
+              Download résumé (PDF)
+            </a>
+            <a className="btn btn-ghost btn--md" href={SOCIAL.linkedin} target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+            <a className="btn btn-ghost btn--md" href={SOCIAL.kaggle} target="_blank" rel="noreferrer">
+              Kaggle
+            </a>
+          </div>
+        </RevealWrapper>
+
+        <RevealWrapper delay={0.1}>
           <form className="contact-form" onSubmit={handleSubmit} noValidate>
             {/* Web3Forms honeypot: hidden from people, tempting to bots. */}
             <input
               type="checkbox"
               name="botcheck"
-              className="contact-honeypot"
+              className="honeypot"
               tabIndex="-1"
               autoComplete="off"
+              aria-hidden="true"
             />
 
-            <Row>
-              <Col md={6}>
-                <div className="contact-field">
-                  <label htmlFor="contact-name">Name</label>
-                  <input
-                    id="contact-name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    placeholder="Your name"
-                    value={form.name}
-                    onChange={handleChange}
-                    className={errors.name ? "has-error" : ""}
-                  />
-                  {errors.name && (
-                    <span className="contact-error">{errors.name}</span>
-                  )}
-                </div>
-              </Col>
-              <Col md={6}>
-                <div className="contact-field">
-                  <label htmlFor="contact-email">Email</label>
-                  <input
-                    id="contact-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@company.com"
-                    value={form.email}
-                    onChange={handleChange}
-                    className={errors.email ? "has-error" : ""}
-                  />
-                  {errors.email && (
-                    <span className="contact-error">{errors.email}</span>
-                  )}
-                </div>
-              </Col>
-            </Row>
+            <div className="grid grid--200 gap-18">
+              <div className="field">
+                <label htmlFor="contact-name">Name</label>
+                <input type="text" autoComplete="name" placeholder="Your name" {...fieldProps("name")} />
+                {error("name")}
+              </div>
+              <div className="field">
+                <label htmlFor="contact-email">Email</label>
+                <input
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@company.com"
+                  {...fieldProps("email")}
+                />
+                {error("email")}
+              </div>
+            </div>
 
-            <div className="contact-field">
+            <div className="field">
               <label htmlFor="contact-subject">Subject</label>
-              <input
-                id="contact-subject"
-                name="subject"
-                type="text"
-                placeholder="What is this about?"
-                value={form.subject}
-                onChange={handleChange}
-                className={errors.subject ? "has-error" : ""}
-              />
-              {errors.subject && (
-                <span className="contact-error">{errors.subject}</span>
-              )}
+              <input type="text" placeholder="What is this about?" {...fieldProps("subject")} />
+              {error("subject")}
             </div>
 
-            <div className="contact-field">
+            <div className="field">
               <label htmlFor="contact-message">Message</label>
-              <textarea
-                id="contact-message"
-                name="message"
-                rows="6"
-                placeholder="Tell me a bit about it…"
-                value={form.message}
-                onChange={handleChange}
-                className={errors.message ? "has-error" : ""}
-              />
-              {errors.message && (
-                <span className="contact-error">{errors.message}</span>
-              )}
+              <textarea rows="5" placeholder="Tell me a bit about it" {...fieldProps("message")} />
+              {error("message")}
             </div>
 
-            <button type="submit" className="contact-submit" disabled={sending}>
-              <HiOutlineMail className="contact-submit-icon" />
-              {sending ? "Sending…" : "Send Message"}
+            <button type="submit" className="btn btn-accent btn--submit" disabled={sending}>
+              {sending ? "Sending…" : "Send message"}
+              {!sending && <ArrowRightIcon size={18} />}
             </button>
 
-            {status === "success" && (
-              <p className="contact-status contact-status-success">
-                Thanks, your message is on its way. I'll reply to the address
-                you gave.
-              </p>
-            )}
+            <div aria-live="polite">
+              {status === "success" && (
+                <p className="form-status form-status--success">
+                  Thanks, your message is on its way. I'll reply to the address you gave.
+                </p>
+              )}
+              {status === "error" && (
+                <p className="form-status form-status--error">
+                  {errorMessage} You can reach me directly at{" "}
+                  <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+                </p>
+              )}
+            </div>
 
-            {status === "error" && (
-              <p className="contact-status contact-status-error">
-                {errorMessage} You can reach me directly at{" "}
-                <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
-              </p>
-            )}
+            <span className="form-note">I usually reply within two working days.</span>
           </form>
         </RevealWrapper>
-
-        <RevealWrapper delay={0.15} className="contact-aside">
-          <span className="contact-aside-kicker">Direct</span>
-          <p className="contact-alt">
-            Prefer your own mail client?{" "}
-            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-          </p>
-
-          <p className="contact-social-label">You can also find me on</p>
-          <ul className="contact-social-links">
-            <li>
-              <a
-                href="https://github.com/Yassin522"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="GitHub"
-                className="icon-button"
-              >
-                <AiFillGithub />
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.linkedin.com/in/yassin-abdulmahdi/"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="LinkedIn"
-                className="icon-button"
-              >
-                <FaLinkedinIn />
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.kaggle.com/yassinabdulmahdi"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Kaggle"
-                className="icon-button"
-              >
-                <FaKaggle />
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://medium.com/@Yassin52"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Medium"
-                className="icon-button"
-              >
-                <FaMedium />
-              </a>
-            </li>
-          </ul>
-        </RevealWrapper>
       </div>
-    </Section>
+    </section>
   );
 }
 
