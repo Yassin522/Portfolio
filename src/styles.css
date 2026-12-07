@@ -208,6 +208,9 @@ textarea {
 .grid--340 {
   grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
 }
+.grid--440 {
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+}
 .gap-12 {
   gap: 12px;
 }

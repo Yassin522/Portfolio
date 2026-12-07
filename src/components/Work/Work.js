@@ -56,7 +56,13 @@ function ProjectCard({ p }) {
       {p.image === "pipeline" ? (
         <PipelineDiagram />
       ) : (
-        <img src={p.image} alt={p.alt} loading="lazy" className="project-card__img" />
+        <img
+          src={p.image}
+          alt={p.alt}
+          loading="lazy"
+          className="project-card__img"
+          style={p.imagePosition ? { objectPosition: p.imagePosition } : undefined}
+        />
       )}
       <div className="project-card__body">
         <span className="meta">{p.meta}</span>
@@ -124,7 +130,7 @@ function Work() {
           </article>
         </RevealWrapper>
 
-        <div className="grid grid--340 gap-24">
+        <div className="grid grid--440 gap-24">
           {PROJECTS.map((p, i) => (
             <RevealWrapper key={p.title} delay={i * 0.06} className="fill">
               <ProjectCard p={p} />

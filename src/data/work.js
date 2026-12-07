@@ -1,6 +1,7 @@
 import fluentflow from "../Assets/images/proj-fluentflow.jpg";
 import sketchy from "../Assets/images/proj-sketchy.jpg";
 import jigsaw from "../Assets/images/proj-jigsaw-wide.jpg";
+import lumad from "../Assets/images/proj-lumad.jpg";
 
 export const FEATURED = {
   title: "FluentFlow",
@@ -21,6 +22,16 @@ export const FEATURED = {
 // `image` is either an imported picture or the string "pipeline", which
 // renders the HTML diagram instead.
 export const PROJECTS = [
+  {
+    title: "lumad.ai",
+    meta: "Generative AI · SaaS · with BeSmart.ai · 2026",
+    image: lumad,
+    alt: "The lumad.ai landing page: one brief in, platform-perfect posts out, in Arabic and English",
+    imagePosition: "0% 0%",
+    description:
+      "Built with the BeSmart.ai team: one brief becomes on-brand, platform-optimized posts in native Arabic and English for LinkedIn, Facebook, Instagram, X, TikTok and Threads, then scheduled and published from one platform.",
+    links: [{ label: "Live site", href: "https://www.lumad.ai", primary: true }],
+  },
   {
     title: "Sketchy",
     meta: "Machine Learning · 2023 · Published",
